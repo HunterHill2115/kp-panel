@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Panel KP Szydłów RP{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-white">Dashboard</h1>
+  <p class="text-slate-400 text-sm">Witaj, {{ user.display_name }}</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-8">
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-blue-400">{{ stats.officers }}</div>
+    <div class="text-xs text-slate-400 mt-1">Funkcjonariusze</div>
+  </div>
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-red-400">{{ stats.suspended }}</div>
+    <div class="text-xs text-slate-400 mt-1">Zawieszeni</div>
+  </div>
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-amber-400">{{ stats.pending_subs }}</div>
+    <div class="text-xs text-slate-400 mt-1">Oczekujące podania</div>
+  </div>
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-green-400">{{ stats.mandaty }}</div>
+    <div class="text-xs text-slate-400 mt-1">Mandaty</div>
+  </div>
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-purple-400">{{ stats.open_tickets }}</div>
+    <div class="text-xs text-slate-400 mt-1">Otwarte tickety</div>
+  </div>
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-orange-400">{{ stats.blacklist }}</div>
+    <div class="text-xs text-slate-400 mt-1">Blacklista</div>
+  </div>
+  <div class="card rounded-lg p-4 text-center">
+    <div class="text-2xl font-bold text-cyan-400">{{ stats.active_leaves }}</div>
+    <div class="text-xs text-slate-400 mt-1">Aktywne urlopy</div>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <!-- Ostatnie podania -->
+  <div class="card rounded-xl p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-white">Ostatnie podania</h2>
+      <a href="/submissions" class="text-xs text-blue-400 hover:underline">Zobacz wszystkie →</a>
+    </div>
+    {% if recent_subs %}
+    <div class="space-y-2">
+      {% for s in recent_subs %}
+      <div class="flex items-center justify-between text-sm py-2 border-b border-police-600 last:border-0">
+        <div>
+          <span class="text-slate-300">{{ s.username }}</span>
+          <span class="text-slate-500 text-xs ml-2">{{ s.form_key }}</span>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded
+          {% if s.status == 'PENDING' %}bg-amber-900/50 text-amber-300
+          {% elif s.status == 'ACCEPTED' %}bg-green-900/50 text-green-300
+          {% else %}bg-red-900/50 text-red-300{% endif %}">
+          {{ s.status }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-sm">Brak podań w bazie.</p>
+    {% endif %}
+  </div>
+
+  <!-- Ostatnie mandaty -->
+  <div class="card rounded-xl p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-white">Ostatnie mandaty</h2>
+      <a href="/mandaty" class="text-xs text-blue-400 hover:underline">Zobacz wszystkie →</a>
+    </div>
+    {% if recent_mandaty %}
+    <div class="space-y-2">
+      {% for m in recent_mandaty %}
+      <div class="flex items-center justify-between text-sm py-2 border-b border-police-600 last:border-0">
+        <div>
+          <span class="text-slate-300">{{ m.target_name }}</span>
+          <span class="text-slate-500 text-xs ml-2">{{ m.reason[:40] }}{% if m.reason|length > 40 %}…{% endif %}</span>
+        </div>
+        <span class="text-amber-400 font-medium">{{ m.amount }} zł</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-sm">Brak mandatów w bazie.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Szybkie linki -->
+<div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="/officers" class="card rounded-lg p-4 hover:border-blue-500 transition text-center">
+    <div class="text-2xl mb-1">👮</div>
+    <div class="text-sm font-medium">Funkcjonariusze</div>
+  </a>
+  <a href="/submissions?status_filter=PENDING" class="card rounded-lg p-4 hover:border-amber-500 transition text-center">
+    <div class="text-2xl mb-1">📥</div>
+    <div class="text-sm font-medium">Podania PENDING</div>
+  </a>
+  <a href="/recruitment" class="card rounded-lg p-4 hover:border-green-500 transition text-center">
+    <div class="text-2xl mb-1">🔓</div>
+    <div class="text-sm font-medium">Status naborów</div>
+  </a>
+  <a href="/panels" class="card rounded-lg p-4 hover:border-purple-500 transition text-center">
+    <div class="text-2xl mb-1">📋</div>
+    <div class="text-sm font-medium">Wysyłanie paneli</div>
+  </a>
+</div>
+{% endblock %}

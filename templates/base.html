@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Panel KP Szydłów RP{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            police: {
+              900: '#0a1628',
+              800: '#0f1f3a',
+              700: '#162a4a',
+              600: '#1e3a5f',
+              500: '#2563eb',
+              accent: '#3b82f6',
+              gold: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #0a1628; }
+    .card { background: #0f1f3a; border: 1px solid #1e3a5f; }
+    .nav-active { background: #1e3a5f; color: #fff; }
+    input, select, textarea {
+      background: #162a4a !important;
+      border: 1px solid #1e3a5f !important;
+      color: #e2e8f0 !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+    }
+  </style>
+</head>
+<body class="text-slate-200 min-h-screen">
+  {% if user %}
+  <nav class="bg-police-800 border-b border-police-600 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-center justify-between h-14">
+        <div class="flex items-center gap-6">
+          <a href="/" class="font-bold text-lg text-white tracking-wide">
+            🚔 <span class="hidden sm:inline">KP Szydłów RP</span>
+          </a>
+          <div class="hidden md:flex items-center gap-1 text-sm">
+            <a href="/" class="px-3 py-1.5 rounded hover:bg-police-600 {% if request.url.path == '/' %}nav-active{% endif %}">Dashboard</a>
+            <a href="/officers" class="px-3 py-1.5 rounded hover:bg-police-600 {% if '/officers' in request.url.path %}nav-active{% endif %}">Funkcjonariusze</a>
+            <a href="/submissions" class="px-3 py-1.5 rounded hover:bg-police-600 {% if '/submissions' in request.url.path %}nav-active{% endif %}">Podania</a>
+            <a href="/mandaty" class="px-3 py-1.5 rounded hover:bg-police-600 {% if '/mandaty' in request.url.path %}nav-active{% endif %}">Mandaty</a>
+            <a href="/recruitment" class="px-3 py-1.5 rounded hover:bg-police-600 {% if '/recruitment' in request.url.path %}nav-active{% endif %}">Nabór</a>
+            <a href="/blacklist" class="px-3 py-1.5 rounded hover:bg-police-600 {% if '/blacklist' in request.url.path %}nav-active{% endif %}">Blacklista</a>
+            <a href="/panels" class="px-3 py-1.5 rounded hover:bg-police-600 {% if '/panels' in request.url.path %}nav-active{% endif %}">Panele</a>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="text-slate-400 hidden sm:inline">{{ user.display_name }}</span>
+          <a href="/logout" class="px-3 py-1.5 rounded bg-red-900/40 hover:bg-red-800/60 text-red-300">Wyloguj</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="text-center text-slate-600 text-xs py-6">
+    Komenda Policji Szydłów RP • Panel administracyjny
+  </footer>
+</body>
+</html>

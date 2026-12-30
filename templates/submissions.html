@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Podania – Panel KP Szydłów RP{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold text-white">Podania</h1>
+  <div class="flex gap-2 text-sm flex-wrap">
+    <a href="/submissions?status_filter=PENDING" class="px-3 py-1.5 rounded {% if status_filter == 'PENDING' %}bg-amber-700 text-white{% else %}bg-police-700 text-slate-300{% endif %}">PENDING</a>
+    <a href="/submissions?status_filter=ACCEPTED" class="px-3 py-1.5 rounded {% if status_filter == 'ACCEPTED' %}bg-green-800 text-white{% else %}bg-police-700 text-slate-300{% endif %}">ACCEPTED</a>
+    <a href="/submissions?status_filter=REJECTED" class="px-3 py-1.5 rounded {% if status_filter == 'REJECTED' %}bg-red-800 text-white{% else %}bg-police-700 text-slate-300{% endif %}">REJECTED</a>
+    <a href="/submissions?status_filter=ALL" class="px-3 py-1.5 rounded {% if status_filter == 'ALL' %}bg-blue-700 text-white{% else %}bg-police-700 text-slate-300{% endif %}">Wszystkie</a>
+  </div>
+</div>
+
+{% if request.query_params.get('ok') %}
+<div class="mb-4 px-4 py-3 rounded-lg bg-green-900/40 border border-green-700 text-green-300 text-sm">{{ request.query_params.get('ok') }}</div>
+{% endif %}
+
+<div class="space-y-3">
+  {% for s in subs %}
+  <div class="card rounded-xl p-4">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <span class="font-mono text-slate-500 text-xs">#{{ s.id }}</span>
+        <span class="text-white font-medium ml-2">{{ s.form_key }}</span>
+        <span class="px-2 py-0.5 rounded text-xs ml-2
+          {% if s.status == 'PENDING' %}bg-amber-900/50 text-amber-300
+          {% elif s.status == 'ACCEPTED' %}bg-green-900/50 text-green-300
+          {% else %}bg-red-900/50 text-red-300{% endif %}">{{ s.status }}</span>
+        <div class="text-sm text-slate-400 mt-1">{{ s.username }} · UID {{ s.user_id }} · {{ s.created_at[:16] if s.created_at else '' }}</div>
+        {% if s.review_note %}<div class="text-xs text-slate-500 mt-1">Notatka: {{ s.review_note }}</div>{% endif %}
+      </div>
+      {% if s.status == 'PENDING' %}
+      <div class="flex flex-col gap-2 min-w-[200px]">
+        <form method="post" action="/actions/submission" class="flex gap-1">
+          <input type="hidden" name="submission_id" value="{{ s.id }}">
+          <input type="hidden" name="decision" value="ACCEPTED">
+          <input name="note" placeholder="Uwagi (opc.)" class="flex-1 px-2 py-1 rounded text-xs">
+          <button type="submit" class="px-3 py-1 rounded bg-green-700 hover:bg-green-600 text-xs text-white">✅</button>
+        </form>
+        <form method="post" action="/actions/submission" class="flex gap-1">
+          <input type="hidden" name="submission_id" value="{{ s.id }}">
+          <input type="hidden" name="decision" value="REJECTED">
+          <input name="note" placeholder="Powód odrzucenia" class="flex-1 px-2 py-1 rounded text-xs">
+          <button type="submit" class="px-3 py-1 rounded bg-red-800 hover:bg-red-700 text-xs text-white">❌</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card rounded-xl p-8 text-center text-slate-500">Brak podań.</div>
+  {% endfor %}
+</div>
+{% endblock %}

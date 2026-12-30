@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Panele Discord – Panel KP Szydłów RP{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-white">Wysyłanie paneli Discord</h1>
+  <p class="text-slate-400 text-sm">Publikacja paneli rekrutacyjnych, weryfikacji, ticketów itd. na kanały</p>
+</div>
+
+<div class="grid sm:grid-cols-2 gap-4">
+  <div class="card rounded-xl p-5">
+    <h3 class="font-medium text-white mb-1">📋 Panel rekrutacji</h3>
+    <p class="text-xs text-slate-500 mb-3">Formularze: Policja, OPI, WRD, WK, SPKP, CBSP, ITRD + skarga</p>
+    <button disabled class="px-4 py-2 rounded-lg bg-police-600 text-slate-400 text-sm cursor-not-allowed w-full">
+      Wyślij na kanał (wkrótce)
+    </button>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="font-medium text-white mb-1">✅ Panel weryfikacji</h3>
+    <p class="text-xs text-slate-500 mb-3">Przycisk „Zweryfikuj się” dla nowych graczy</p>
+    <button disabled class="px-4 py-2 rounded-lg bg-police-600 text-slate-400 text-sm cursor-not-allowed w-full">
+      Wyślij na kanał (wkrótce)
+    </button>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="font-medium text-white mb-1">🚓 Panel publiczny Policji</h3>
+    <p class="text-xs text-slate-500 mb-3">Mandaty, 112, taryfikator, panel funkcjonariusza</p>
+    <button disabled class="px-4 py-2 rounded-lg bg-police-600 text-slate-400 text-sm cursor-not-allowed w-full">
+      Wyślij na kanał (wkrótce)
+    </button>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="font-medium text-white mb-1">🎫 Panel ticketów</h3>
+    <p class="text-xs text-slate-500 mb-3">Skarga, Komendant, Współpraca, Inne</p>
+    <button disabled class="px-4 py-2 rounded-lg bg-police-600 text-slate-400 text-sm cursor-not-allowed w-full">
+      Wyślij na kanał (wkrótce)
+    </button>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="font-medium text-white mb-1">🏅 Panel skarg / pochwał</h3>
+    <p class="text-xs text-slate-500 mb-3">Skarga, pochwała, zgłoszenie, błąd, wyszukiwarka</p>
+    <button disabled class="px-4 py-2 rounded-lg bg-police-600 text-slate-400 text-sm cursor-not-allowed w-full">
+      Wyślij na kanał (wkrótce)
+    </button>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="font-medium text-white mb-1">📢 Ogłoszenie / Embed</h3>
+    <p class="text-xs text-slate-500 mb-3">Oficjalne ogłoszenie lub customowy embed</p>
+    <button disabled class="px-4 py-2 rounded-lg bg-police-600 text-slate-400 text-sm cursor-not-allowed w-full">
+      Wyślij (wkrótce)
+    </button>
+  </div>
+</div>
+
+<div class="mt-6 card rounded-xl p-5 border-amber-700/40">
+  <h3 class="font-medium text-amber-300 mb-2">⚠️ Wymagane do działania</h3>
+  <ul class="text-sm text-slate-400 space-y-1 list-disc list-inside">
+    <li><code class="text-slate-300">DISCORD_TOKEN</code> – ten sam token co bot</li>
+    <li><code class="text-slate-300">GUILD_ID</code> + ID kanałów w <code>.env</code></li>
+    <li>Wspólna baza (Postgres Neon) z botem – wtedy dane są na żywo</li>
+  </ul>
+</div>
+{% endblock %}

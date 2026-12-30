@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ officer.ic_name or officer.user_id }} – Panel KP Szydłów RP{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <a href="/officers" class="text-sm text-blue-400 hover:underline">← Wróć do listy</a>
+  <h1 class="text-2xl font-bold text-white mt-2">
+    {{ officer.rank_name or '' }} {{ officer.ic_name or 'Brak IC' }}
+  </h1>
+  <p class="text-slate-400 text-sm">Odznaka <span class="text-amber-400 font-mono">{{ officer.badge_number or '—' }}</span> · {{ officer.division or '—' }}</p>
+</div>
+
+{% if ok %}
+<div class="mb-4 px-4 py-3 rounded-lg bg-green-900/40 border border-green-700 text-green-300 text-sm">{{ ok }}</div>
+{% endif %}
+{% if err %}
+<div class="mb-4 px-4 py-3 rounded-lg bg-red-900/40 border border-red-700 text-red-300 text-sm">{{ err }}</div>
+{% endif %}
+
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+  <div class="card rounded-xl p-5">
+    <h3 class="text-xs text-slate-400 uppercase mb-2">Status</h3>
+    {% if officer.suspended %}
+    <span class="text-red-400 font-bold">⛔ ZAWIESZONY</span>
+    {% else %}
+    <span class="text-green-400 font-bold">✅ Aktywny</span>
+    {% endif %}
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="text-xs text-slate-400 uppercase mb-2">Ocena służbowa</h3>
+    <span class="text-green-400">➕ {{ plus_total }}</span>
+    <span class="text-slate-500 mx-2">·</span>
+    <span class="text-red-400">➖ {{ minus_total }}</span>
+    <span class="text-slate-500 mx-2">·</span>
+    <span class="text-white font-medium">bilans {{ plus_total - minus_total }}</span>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h3 class="text-xs text-slate-400 uppercase mb-2">Discord ID</h3>
+    <span class="font-mono text-sm">{{ officer.user_id }}</span>
+  </div>
+</div>
+
+<div class="card rounded-xl p-5 mb-6">
+  <h2 class="font-semibold text-white mb-3">🪪 Edytuj / nadaj odznakę</h2>
+  <form method="post" action="/actions/odznaka" class="grid sm:grid-cols-2 gap-3">
+    <input type="hidden" name="user_id" value="{{ officer.user_id }}">
+    <div>
+      <label class="text-xs text-slate-400">Imię i nazwisko IC</label>
+      <input name="ic_name" value="{{ officer.ic_name }}" required class="w-full px-3 py-2 rounded-lg text-sm mt-1">
+    </div>
+    <div>
+      <label class="text-xs text-slate-400">Numer odznaki</label>
+      <input name="badge" value="{{ officer.badge_number }}" required class="w-full px-3 py-2 rounded-lg text-sm mt-1">
+    </div>
+    <div>
+      <label class="text-xs text-slate-400">Stopień</label>
+      <select name="rank" class="w-full px-3 py-2 rounded-lg text-sm mt-1">
+        {% for r in rank_order %}
+        <option value="{{ r }}" {% if officer.rank_name == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="text-xs text-slate-400">Wydział</label>
+      <input name="division" value="{{ officer.division }}" list="divs" class="w-full px-3 py-2 rounded-lg text-sm mt-1">
+      <datalist id="divs">
+        <option value="OPI"><option value="WRD"><option value="WK"><option value="SPKP">
+        <option value="CBSP"><option value="ITRD"><option value="Akademia"><option value="Komendant">
+      </datalist>
+    </div>
+    <div class="sm:col-span-2">
+      <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium">
+        Zapisz odznakę (+ nick + rola Discord)
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4 mb-6">
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold text-white mb-3">⬆️ Awans</h2>
+    <form method="post" action="/actions/awans" class="space-y-2">
+      <input type="hidden" name="user_id" value="{{ officer.user_id }}">
+      <select name="nowy_stopien" class="w-full px-3 py-2 rounded-lg text-sm">
+        {% for r in rank_order %}
+        <option value="{{ r }}">{{ r }}</option>
+        {% endfor %}
+      </select>
+      <input name="uzasadnienie" placeholder="Uzasadnienie" class="w-full px-3 py-2 rounded-lg text-sm">
+      <button type="submit" class="w-full py-2 rounded-lg bg-green-700 hover:bg-green-600 text-sm text-white">Awansuj</button>
+    </form>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold text-white mb-3">⬇️ Degradacja</h2>
+    <form method="post" action="/actions/degradacja" class="space-y-2">
+      <input type="hidden" name="user_id" value="{{ officer.user_id }}">
+      <select name="nowy_stopien" class="w-full px-3 py-2 rounded-lg text-sm">
+        {% for r in rank_order %}
+        <option value="{{ r }}">{{ r }}</option>
+        {% endfor %}
+      </select>
+      <input name="uzasadnienie" placeholder="Uzasadnienie" class="w-full px-3 py-2 rounded-lg text-sm">
+      <button type="submit" class="w-full py-2 rounded-lg bg-red-800 hover:bg-red-700 text-sm text-white">Degraduj</button>
+    </form>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold text-white mb-3">➕ / ➖ Ocena</h2>
+    <form method="post" action="/actions/score" class="space-y-2">
+      <input type="hidden" name="user_id" value="{{ officer.user_id }}">
+      <div class="flex gap-2">
+        <select name="action" class="px-3 py-2 rounded-lg text-sm">
+          <option value="PLUS">➕ Plus</option>
+          <option value="MINUS">➖ Minus</option>
+        </select>
+        <input type="number" name="amount" value="1" min="1" max="10" class="w-20 px-3 py-2 rounded-lg text-sm">
+      </div>
+      <input name="powod" placeholder="Powód" class="w-full px-3 py-2 rounded-lg text-sm">
+      <button type="submit" class="w-full py-2 rounded-lg bg-blue-700 hover:bg-blue-600 text-sm text-white">Wystaw</button>
+    </form>
+  </div>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold text-white mb-3">⛔ Zawieszenie</h2>
+    {% if not officer.suspended %}
+    <form method="post" action="/actions/zawies" class="space-y-2">
+      <input type="hidden" name="user_id" value="{{ officer.user_id }}">
+      <input name="powod" placeholder="Powód zawieszenia" class="w-full px-3 py-2 rounded-lg text-sm">
+      <button type="submit" class="w-full py-2 rounded-lg bg-red-900 hover:bg-red-800 text-sm text-white">Zawieś odznakę</button>
+    </form>
+    {% else %}
+    <form method="post" action="/actions/przywroc">
+      <input type="hidden" name="user_id" value="{{ officer.user_id }}">
+      <button type="submit" class="w-full py-2 rounded-lg bg-green-700 hover:bg-green-600 text-sm text-white">Przywróć do służby</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold text-white mb-3">Historia kadr</h2>
+    {% if personnel %}
+    <div class="space-y-2 text-sm max-h-64 overflow-y-auto">
+      {% for p in personnel %}
+      <div class="py-2 border-b border-police-600 last:border-0">
+        <span class="font-medium {% if 'AWANS' in p.action %}text-green-400{% elif 'DEGRAD' in p.action %}text-red-400{% else %}text-slate-300{% endif %}">
+          {{ p.action }}
+        </span>
+        {% if p.old_rank or p.new_rank %}
+        <span class="text-slate-400">{{ p.old_rank }} → {{ p.new_rank }}</span>
+        {% endif %}
+        <div class="text-xs text-slate-500">{{ p.reason }} · {{ p.created_at[:16] if p.created_at else '' }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-sm">Brak wpisów.</p>
+    {% endif %}
+  </div>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold text-white mb-3">Plusy / Minusy</h2>
+    {% if scores %}
+    <div class="space-y-2 text-sm max-h-64 overflow-y-auto">
+      {% for s in scores %}
+      <div class="py-2 border-b border-police-600 last:border-0">
+        <span class="{% if s.action == 'PLUS' %}text-green-400{% else %}text-red-400{% endif %}">
+          {{ '➕' if s.action == 'PLUS' else '➖' }} ×{{ s.amount }}
+        </span>
+        <span class="text-slate-400">{{ s.reason }}</span>
+        <div class="text-xs text-slate-500">{{ s.created_at[:16] if s.created_at else '' }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-sm">Brak ocen.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
